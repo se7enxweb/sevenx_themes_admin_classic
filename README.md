@@ -1,9 +1,9 @@
-# sevenx_themes_admin_classic — 7x Admin Classic Session Switch (Stable; Open Source; eZ Publish Legacy Extension)
+# sevenx_themes_admin_classic — 7x Admin Classic Design (Stable; Open Source; Exponential Extension)
 
 [![Platform](https://img.shields.io/badge/Exponential%20Platform-Legacy-orange)](https://github.com/se7enxweb/exponential-platform-legacy)
 [![License: GPL v2](https://img.shields.io/badge/License-GPL%20v2-blue.svg)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
 
-> sevenx_themes_admin_classic provides session-driven switching between admin3-first template resolution and admin3+admin_classic fallback resolution for legacy admin workflows requiring classic SSR template behavior.
+> sevenx_themes_admin_classic ships `admin_classic`, a classic, server-rendered administration design (content tree and sub items rendered without JavaScript), and registers it with the Exponential kernel's UI switch so each editor can choose it for their own session.
 
 ---
 
@@ -15,7 +15,7 @@
 4. Requirements
 5. Installation
 6. Configuration
-7. kracker.org Deployment Note (Critical)
+7. Upgrading from v0.2.4 or earlier
 8. Troubleshooting
 9. Issue Tracker
 10. License
@@ -24,178 +24,126 @@
 
 ## Project Notice
 
-This project is an independent extension maintained by 7x for Exponential Platform Legacy and eZ Publish Legacy deployments.
+This project is an independent extension maintained by 7x for Exponential.
 
 ---
 
 ## Project Status
 
-sevenx_themes_admin_classic is actively maintained and intended for production use where admin3 must remain the primary design while selective classic fallback behavior is required.
+sevenx_themes_admin_classic is actively maintained and intended for production use where editors need a classic, server-rendered administration interface next to the installation's default administration design.
 
 ---
 
 ## What Is sevenx_themes_admin_classic?
 
-The extension adds:
+The extension provides:
 
-- A toolbar switch button in admin UI
-- A module endpoint to toggle design mode in session
-- A kernel override to apply session-driven DesignSettings values at runtime
+- The design `design/admin_classic`: classic administration templates, images and stylesheets, with a server-rendered content tree and sub items list.
+- `settings/design.ini.append.php`: registers the extension as a design extension.
+- `settings/uiswitch.ini.append.php`: registers `admin_classic` with the kernel's UI switch design provider.
+- `settings/sevenxthemesadminclassic.ini.append.php`: page size defaults for the classic sub items list.
 
-Current runtime behavior:
+The switch itself, its toolbar tool (`admin_ui_switch`), its policy and its session handling are part of the Exponential kernel. The extension ships no kernel overrides, no module and no toolbar tool of its own.
 
-- Classic enabled: AdditionalSiteDesignList = `admin3, admin_classic, admin`
-- Classic disabled: AdditionalSiteDesignList = `admin3, admin`
+When an editor chooses "Classic (server-rendered)", their requests run with:
 
-SiteDesign remains `admin3`.
+- SiteDesign = `admin_classic`
+- AdditionalSiteDesignList = `admin`
+
+Every other user keeps the siteaccess's own design. The kernel keeps the design-base, compiled-template, cache-block and view caches separate per chosen design, so no cache has to be cleared when an editor switches.
 
 ---
 
 ## Requirements
 
-- Exponential Platform Legacy / eZ Publish Legacy
-- Kernel overrides enabled in `config.php`
-- Extension activated in `settings/override/site.ini.append.php`
+- Exponential 6.0.15 or later, with the kernel's UI switch design provider (`settings/uiswitch.ini`, group `[UISwitch_design]`).
 
 ---
 
 ## Installation
 
-1. Activate extension:
+1. Activate the extension:
 
 ```ini
 [ExtensionSettings]
 ActiveExtensions[]=sevenx_themes_admin_classic
 ```
 
-2. Ensure kernel override support is enabled:
+2. Grant the policy `uiswitch/design` to the roles that may choose the administration design (a role with all modules and all functions already has it).
 
-```php
-define( 'EZP_AUTOLOAD_ALLOW_KERNEL_OVERRIDE', true );
-```
-
-3. Regenerate autoloads:
+3. Regenerate the extension autoloads and clear the INI and template caches:
 
 ```bash
-php ./bin/php/ezpgenerateautoloads.php --kernel-override
+php ./bin/php/ezpgenerateautoloads.php -e
+php ./bin/php/ezcache.php --clear-tag=ini
+php ./bin/php/ezcache.php --clear-id=template-override
 ```
 
-4. Customize admin siteaccess content view preferences (required for subitems controls):
+"Classic (server-rendered)" now appears in the kernel's UI switch in the administration toolbar.
 
-Edit your admin siteaccess file, for example:
-
-`settings/siteaccess/korg_edit/site.ini.append.php`
-
-Set:
-
-```ini
-[ContentSettings]
-CachedViewPreferences[full]=admin_navigation_content=1;admin_navigation_subitems=1;admin_subitems_limit=200;admin_children_viewmode=list;admin_list_limit=1
-TranslationList=
-```
-
-5. Register the toolbar tool in your active admin siteaccess (required for button visibility):
-
-Edit for your active admin siteaccess, for example:
-
-`settings/siteaccess/korg_edit/toolbar.ini.append.php`
-
-Ensure these entries exist:
-
-```ini
-[Tool]
-AvailableToolArray[]=admin_switch_design
-
-[Toolbar_admin_developer]
-Tool[]=admin_clear_cache
-Tool[]=admin_switch_design
-Tool[]=admin_quick_settings
-```
-
-6. Ensure role policy allows module access:
-
-For standard admin role setups using "all modules / all functions / no limitations", no extra policy is needed.
-
-If you use explicit module policies, grant:
-
-```ini
-Module: switchadmindesign
-Function: switch
-```
-
-Optional (not recommended as default): omit policy checks entirely via extension `site.ini`.
-
-`extension/sevenx_themes_admin_classic/settings/site.ini.append.php`
-
-```ini
-[RoleSettings]
-PolicyOmitList[]=switchadmindesign
-```
-
-7. Clear caches:
-
-```bash
-php ./bin/php/ezcache.php --clear-all
-```
+Nothing else is needed: no kernel overrides, no `EZP_AUTOLOAD_ALLOW_KERNEL_OVERRIDE`, no `ezpgenerateautoloads.php --kernel-override`, and no file in `settings/override`.
 
 ---
 
 ## Configuration
 
-Configure extension settings file:
+### Label and fallback chain
 
-`extension/sevenx_themes_admin_classic/settings/sevenxthemesadminclassic.ini.append.php`
+`extension/sevenx_themes_admin_classic/settings/uiswitch.ini.append.php`:
 
-Important:
+```ini
+[UISwitch_design]
+AllowedValues[]=admin_classic
+DesignChain[admin_classic]=admin
+DesignLabel[admin_classic]=Classic (server-rendered)
+```
 
-- Keep the extension file value as a generic example/default.
-- Put deployment-specific values only in `settings/override/sevenxthemesadminclassic.ini.append.php`.
+To change the label or the chain for one installation, override these keys in `settings/override/uiswitch.ini.append.php` or a siteaccess's `uiswitch.ini.append.php`.
 
-Required setting:
+### Sub items page size
+
+`extension/sevenx_themes_admin_classic/settings/sevenxthemesadminclassic.ini.append.php`:
 
 ```ini
 [SevenXThemesAdminClassicSettings]
-SharedAdminSiteaccessName=<your_admin_siteaccess_name>
-SwitchAdminDesignSessionVariableName=SevenXThemesAdminClassicDesignEnabled
+SubitemsDefaultLimit=200
+SubitemsMaxLimit=5000
+```
+
+### Optional: content view preferences for the sub items window
+
+To open the sub items window by default for administrators, set in the admin siteaccess's `site.ini.append.php`:
+
+```ini
+[ContentSettings]
+CachedViewPreferences[full]=admin_navigation_content=1;admin_navigation_subitems=1;admin_subitems_limit=200;admin_children_viewmode=list;admin_list_limit=1
 ```
 
 ---
 
-## kracker.org Deployment Note (Critical)
+## Upgrading from v0.2.4 or earlier
 
-For this deployment, the required value is:
+Releases up to v0.2.4 shipped their own kernel override of `ezpKernelWeb`, a `switchadmindesign` module and an `admin_switch_design` toolbar tool. All of them are gone. When upgrading:
 
-```ini
-SharedAdminSiteaccessName=korg_edit
-```
-
-Set this value in:
-
-`settings/override/sevenxthemesadminclassic.ini.append.php`
-
-If this value does not match the real admin siteaccess name, switch button text may change while template resolution behavior does not.
+1. Regenerate the autoloads **without** `--kernel-override` (`php ./bin/php/ezpgenerateautoloads.php -e`, and the kernel autoloads as usual), so the old override classes are no longer mapped.
+2. Remove `define( 'EZP_AUTOLOAD_ALLOW_KERNEL_OVERRIDE', true );` from `config.php` if nothing else needs it.
+3. Remove `admin_switch_design` from your siteaccess `toolbar.ini.append.php` files, any `switchadmindesign` policies from your roles and any `PolicyOmitList[]=switchadmindesign`.
+4. Remove `settings/override/sevenxthemesadminclassic.ini.append.php` if it only set `SharedAdminSiteaccessName` or `SwitchAdminDesignSessionVariableName`.
+5. Grant `uiswitch/design` and clear the caches as in Installation.
 
 ---
 
 ## Troubleshooting
 
-### Symptom: switch button toggles text but templates loaded do not change
+### "Classic (server-rendered)" is not offered in the UI switch
 
-Checklist:
+1. Confirm the extension is active and `settings/design.ini.append.php` is read (the design must exist for the provider to offer it).
+2. Confirm the kernel's UI switch is enabled (`uiswitch.ini [UISwitch_design] Enabled=true`) and the user holds `uiswitch/design`.
+3. Clear the INI cache (`--clear-tag=ini`).
 
-1. Confirm `SharedAdminSiteaccessName` exactly matches active admin siteaccess.
-2. Confirm extension is active in `settings/override/site.ini.append.php`.
-3. Confirm kernel override autoloads were regenerated.
-4. Confirm caches were cleared.
-5. Confirm you are testing within the configured admin siteaccess.
+### The UI switch is missing from the toolbar
 
-### Symptom: switch endpoints work but runtime design order seems stale
-
-Run:
-
-```bash
-php ./bin/php/ezcache.php --clear-all --allow-root-user
-```
+Confirm the admin siteaccess's `toolbar.ini` lists the kernel tool `admin_ui_switch` in `Toolbar_admin_right`.
 
 ---
 
