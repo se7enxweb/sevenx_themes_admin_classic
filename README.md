@@ -40,7 +40,7 @@ The extension provides:
 
 - The design `design/admin_classic`: classic administration templates, images and stylesheets, with a server-rendered content tree and sub items list.
 - `settings/design.ini.append.php`: registers the extension as a design extension.
-- `settings/uiswitch.ini.append.php`: registers `admin_classic` with the kernel's UI switch design provider.
+- `settings/uiswitch.ini.append.php`: registers `admin_classic` with the kernel's UI switch design provider. Current Exponential kernels already list `admin_classic` in their own `uiswitch.ini` defaults with the same values; the extension repeats them so kernels whose defaults lack the entry offer the design too, and it is harmless where the kernel has it.
 - `settings/sevenxthemesadminclassic.ini.append.php`: page size defaults for the classic sub items list.
 
 The switch itself, its toolbar tool (`admin_ui_switch`), its policy and its session handling are part of the Exponential kernel. The extension ships no kernel overrides, no module and no toolbar tool of its own.

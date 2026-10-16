@@ -18,7 +18,7 @@ The primary motivation is to support **SSR (server-side rendered) content tree a
 ## How It Works
 
 1. `settings/design.ini.append.php` registers the extension as a design extension, so `design/admin_classic` exists for the kernel.
-2. `settings/uiswitch.ini.append.php` adds `admin_classic` to the kernel's `[UISwitch_design]` group: `AllowedValues[]=admin_classic`, its fallback chain `DesignChain[admin_classic]=admin` and its label `DesignLabel[admin_classic]=Classic (server-rendered)`.
+2. `settings/uiswitch.ini.append.php` adds `admin_classic` to the kernel's `[UISwitch_design]` group: `AllowedValues[]=admin_classic`, its fallback chain `DesignChain[admin_classic]=admin` and its label `DesignLabel[admin_classic]=Classic (server-rendered)`. Current Exponential kernels already ship these values in their own `uiswitch.ini` defaults; the extension's file repeats them for kernels whose defaults lack them and is harmless where they are present.
 3. The kernel's toolbar tool `admin_ui_switch` lists the designs. When an editor chooses `admin_classic`, the kernel runs that editor's requests with `SiteDesign=admin_classic` and `AdditionalSiteDesignList=admin`, checks the policy and the allow-list on every request, and keeps the design-base, compiled-template, cache-block and view caches separate per design.
 
 The extension contains no PHP: no kernel override, no module, no toolbar tool and no session handling.
