@@ -1,26 +1,23 @@
 {
     "name": "se7enxweb/sevenx_themes_admin_classic",
-    "description": "sevenx_themes_admin_classic is a compatibility-first, operator-friendly eZ Publish Legacy / Exponential Platform Legacy extension that introduces a controlled Admin Design switch workflow, session-aware visual behavior toggling, and classic admin ergonomics for teams that maintain long-lived editorial back offices and need predictable, reversible, low-risk UI transitions.",
+    "description": "sevenx_themes_admin_classic is an Exponential extension that ships admin_classic, a classic server-rendered administration design, and registers it with the Exponential kernel's UI switch so each editor can choose it for their own session, with no kernel overrides.",
     "type": "ezpublish-legacy-extension",
     "license": "GPL-2.0-or-later",
     "homepage": "https://github.com/se7enxweb/sevenx_themes_admin_classic",
     "readme": "README.md",
-    "time": "2026-06-20",
+    "time": "2026-10-15",
     "keywords": [
-        "eZ Publish",
-        "eZ Publish Legacy",
+        "Exponential",
         "Exponential Platform",
+        "Exponential Legacy",
         "legacy admin",
-        "admin3",
         "admin_classic",
         "design switching",
-        "toolbar",
-        "session-based ui",
-        "template controls",
+        "ui switch",
+        "server-side rendering",
         "back office",
         "editor experience",
         "compatibility",
-        "migration-safe",
         "sevenx"
     ],
     "authors": [
@@ -49,10 +46,7 @@
         "se7enxweb/exponential-legacy-installer": "*"
     },
     "suggest": {
-        "ext-json": "Improves portability and resilience for metadata-driven integrations and diagnostic tooling in legacy deployments.",
-        "ext-mbstring": "Recommended for robust multibyte handling in editorial environments that publish multilingual content.",
-        "ext-iconv": "Recommended where character set normalization and safe legacy encoding conversions are expected.",
-        "ext-session": "Expected for session-based admin design mode switching behavior."
+        "se7enxweb/exponential": "6.0.15 or later provides the UI switch design provider this extension registers with."
     },
     "conflict": {
         "se7enxweb/sevenx_themes_admin3_only": "*"
@@ -68,29 +62,21 @@
             "dev-main": "0.2.x-dev"
         },
         "sevenx-meta": {
-            "project-intent": "Provide an intentionally explicit and reversible admin design switch capability that keeps SiteDesign stable while allowing AdditionalSiteDesignList behavior to adapt by session context.",
-            "operational-philosophy": "Bias toward predictable behavior, transparent configuration layering, and minimal-kernel-touch architecture suitable for conservative production stacks.",
+            "project-intent": "Provide the classic server-rendered administration design as one more choice in the Exponential kernel's UI switch, without touching the kernel.",
+            "operational-philosophy": "Bias toward predictable behavior, transparent configuration layering, and zero kernel overrides.",
             "configuration-contract": {
+                "ui-switch-file": "extension/sevenx_themes_admin_classic/settings/uiswitch.ini.append.php",
                 "default-file": "extension/sevenx_themes_admin_classic/settings/sevenxthemesadminclassic.ini.append.php",
-                "deployment-override-file": "settings/override/sevenxthemesadminclassic.ini.append.php",
                 "guideline": "Environment-specific values belong in settings/override; extension-level settings remain portable defaults."
             },
             "feature-map": [
-                "Admin Design switch endpoint with explicit mode handling",
-                "Session-driven AdditionalSiteDesignList strategy",
-                "Toolbar control integration",
-                "Template-level subitems visibility control",
-                "High-limit subitems pagination controls with safe defaults"
+                "admin_classic administration design with a server-rendered content tree and sub items list",
+                "Registration with the kernel's UI switch design provider (policy uiswitch/design)",
+                "High-limit sub items pagination controls with safe defaults"
             ],
             "runtime-assumptions": [
-                "Legacy template resolver behavior may cache design location data per siteaccess",
-                "Session persistence is available and enabled",
-                "Administrative users can access user preference routes"
-            ],
-            "safety-notes": [
-                "Keep extension defaults generic to avoid environment lock-in",
-                "Use override files for deployment-specific siteaccess identifiers",
-                "Clear template cache after toolbar/template modifications"
+                "Exponential 6.0.15 or later with the UI switch design provider",
+                "The administration toolbar renders the kernel tool admin_ui_switch"
             ],
             "maintainability-notes": {
                 "style": "Conservative, explicit, low-magic",
