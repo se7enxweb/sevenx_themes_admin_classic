@@ -1,7 +1,7 @@
 {
     "name": "se7enxweb/sevenx_themes_admin_classic",
     "description": "sevenx_themes_admin_classic is an Exponential extension that ships admin_classic, a classic server-rendered administration design, and registers it with the Exponential kernel's UI switch so each editor can choose it for their own session, with no kernel overrides.",
-    "type": "ezpublish-legacy-extension",
+    "type": "exponential-extension",
     "license": "GPL-2.0-or-later",
     "homepage": "https://github.com/se7enxweb/sevenx_themes_admin_classic",
     "readme": "README.md",
@@ -43,7 +43,7 @@
     ],
     "require": {
         "php": ">=5.6",
-        "se7enxweb/exponential-legacy-installer": "*"
+        "se7enxweb/exponential-legacy-installer": "^2.2.6"
     },
     "suggest": {
         "se7enxweb/exponential": "6.0.15 or later provides the UI switch design provider this extension registers with."
@@ -57,6 +57,7 @@
     "minimum-stability": "dev",
     "prefer-stable": true,
     "extra": {
+        "exponential-extension-name": "sevenx_themes_admin_classic",
         "ezpublish-legacy-extension-name": "sevenx_themes_admin_classic",
         "branch-alias": {
             "dev-main": "0.2.x-dev"
