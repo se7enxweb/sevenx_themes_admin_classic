@@ -160,3 +160,5 @@ https://github.com/se7enxweb/sevenx_themes_admin_classic/issues
 GNU General Public License v2.0 (or any later version).
 
 Copyright (C) 1998 - 2026 7x.
+
+**Official status:** Officially Deprecated for Exponential 6 (replaced by kernel).

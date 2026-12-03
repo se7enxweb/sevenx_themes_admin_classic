@@ -57,6 +57,7 @@
     "minimum-stability": "dev",
     "prefer-stable": true,
     "extra": {
+        "exponential": { "status": "deprecated", "replaced-by": "kernel" },
         "exponential-extension-name": "sevenx_themes_admin_classic",
         "ezpublish-legacy-extension-name": "sevenx_themes_admin_classic",
         "branch-alias": {
